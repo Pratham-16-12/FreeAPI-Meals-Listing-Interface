@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RecipeVault — Meals Listing Interface</title>
+    <meta name="description" content="Browse 290+ mouth-watering recipes from around the world. Filter by category, cuisine, search by name, and view full recipe instructions." />
+    <meta name="author" content="Pratham Bhardwaj" />
+    <meta property="og:title" content="RecipeVault — Meals Listing" />
+    <meta property="og:description" content="Discover 290+ global recipes — powered by FreeAPI.app" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+
+    <!-- Background decorations -->
+    <div class="bg-dots"></div>
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+
+    <!-- ── HEADER ── -->
+    <header class="header">
+      <div class="header-inner">
+        <div class="logo">
+          <span class="logo-icon">🍽️</span>
+          <span class="logo-text">RecipeVault</span>
+        </div>
+        <span class="meal-counter" id="mealCounter">Loading…</span>
+      </div>
+    </header>
+
+    <!-- ── HERO ── -->
+    <section class="hero">
+      <div class="hero-inner">
+        <p class="hero-eyebrow">🌍 Global Recipes · 293 Meals</p>
+        <h1 class="hero-title">
+          Discover Recipes<br />You'll <span class="hero-accent">Fall in Love</span> With
+        </h1>
+        <p class="hero-sub">Browse hundreds of hand-picked recipes from cuisines across the world.</p>
+
+        <!-- Hero search -->
+        <div class="hero-search-wrap">
+          <span class="hs-icon">🔍</span>
+          <input type="text" id="heroSearch" class="hero-search" placeholder="Search meals, ingredients, cuisines…" autocomplete="off" />
+          <button class="hs-clear" id="heroSearchClear" style="display:none">✕</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── CONTROLS ── -->
+    <div class="controls-bar" id="controlsBar">
+      <div class="controls-inner">
+        <!-- Category pills -->
+        <div class="pills-wrap" id="pillsWrap">
+          <button class="pill active" data-cat="all" id="pill-all">All</button>
+        </div>
+
+        <div class="controls-right">
+          <!-- Area filter -->
+          <select class="select-ctrl" id="areaSelect">
+            <option value="all">All Cuisines</option>
+          </select>
+          <!-- Sort -->
+          <select class="select-ctrl" id="sortSelect">
+            <option value="default">Default</option>
+            <option value="az">A → Z</option>
+            <option value="za">Z → A</option>
+          </select>
+          <!-- View toggle -->
+          <div class="view-toggle">
+            <button class="vbtn active" id="viewGrid" title="Grid">⊞</button>
+            <button class="vbtn" id="viewList" title="List">☰</button>
+          </div>
+        </div>
+      </div>
+      <!-- Results row -->
+      <div class="results-row">
+        <span class="results-label" id="resultsLabel"></span>
+      </div>
+    </div>
+
+    <!-- ── MAIN ── -->
+    <main class="main" id="mainContent">
+
+      <!-- Skeleton -->
+      <div class="sk-grid" id="skGrid">
+        <div class="sk-card"></div><div class="sk-card"></div>
+        <div class="sk-card"></div><div class="sk-card"></div>
+        <div class="sk-card"></div><div class="sk-card"></div>
+        <div class="sk-card"></div><div class="sk-card"></div>
+        <div class="sk-card"></div>
+      </div>
+
+      <!-- Meals grid -->
+      <div class="meals-grid" id="mealsGrid" style="display:none"></div>
+
+      <!-- Empty -->
+      <div class="empty-state" id="emptyState" style="display:none">
+        <div class="state-icon">🍽️</div>
+        <h3>No meals found</h3>
+        <p>Try a different search or filter.</p>
+        <button class="btn-reset" id="resetBtn">Reset All</button>
+      </div>
+
+      <!-- Error -->
+      <div class="error-state" id="errorState" style="display:none">
+        <div class="state-icon">⚠️</div>
+        <h3>Failed to load meals</h3>
+        <p id="errorMsg"></p>
+        <button class="btn-reset" id="retryBtn">Retry</button>
+      </div>
+
+      <!-- Pagination -->
+      <nav class="pagination" id="pagination" style="display:none">
+        <button class="pg-btn" id="prevBtn" disabled>← Prev</button>
+        <div class="pg-nums" id="pgNums"></div>
+        <button class="pg-btn" id="nextBtn">Next →</button>
+      </nav>
+    </main>
+
+    <!-- ── MODAL ── -->
+    <div class="modal-overlay" id="modalOverlay" style="display:none" role="dialog" aria-modal="true">
+      <div class="modal" id="modal">
+        <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+
+        <div class="modal-img-wrap">
+          <img id="modalImg" src="" alt="" class="modal-img" />
+          <div class="modal-img-overlay">
+            <div class="modal-badges" id="modalBadges"></div>
+          </div>
+        </div>
+
+        <div class="modal-body">
+          <div class="modal-meta-row">
+            <span class="modal-area" id="modalArea"></span>
+            <span class="modal-cat" id="modalCat"></span>
+          </div>
+          <h2 class="modal-title" id="modalTitle"></h2>
+
+          <!-- Tags -->
+          <div class="modal-tags" id="modalTags"></div>
+
+          <!-- Ingredients -->
+          <div class="modal-section">
+            <h3 class="section-heading">🧂 Ingredients</h3>
+            <ul class="ingredients-list" id="ingredientsList"></ul>
+          </div>
+
+          <!-- Instructions -->
+          <div class="modal-section">
+            <h3 class="section-heading">📋 Instructions</h3>
+            <div class="instructions-text" id="instructionsText"></div>
+          </div>
+
+          <!-- Links -->
+          <div class="modal-links" id="modalLinks"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast" role="status"></div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <p>Built by <a href="https://prathamdev.in" target="_blank" rel="noopener" id="authorLink">Pratham Bhardwaj</a> · ChaiCode Web Dev Cohort 2026</p>
+      <p class="footer-api">Powered by <a href="https://freeapi.app" target="_blank" rel="noopener" id="apiLink">FreeAPI.app</a> · Data from <a href="https://www.themealdb.com" target="_blank" rel="noopener">TheMealDB</a></p>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
